@@ -158,7 +158,7 @@ app_server <- function(input, output, session) {
   
 
   
-## Insert REGIONAL ANALYSIS tab ------------------------------------------------
+## Insert REGIONAL and SPATIAL ANALYSIS tab ------------------------------------------------
   
   # Default to being absent
   tab_inserted <- shiny::reactiveVal(FALSE)
@@ -168,8 +168,9 @@ app_server <- function(input, output, session) {
   shiny::observeEvent(input$analyze_btn, {
     if (!tab_inserted()) {
       
-      # Use UI template in InsertRegionalAnalysis.R
-      insertRegionalAnalysis()
+      # Use UI templates in InsertUIElements.R
+      insertSpatialAnalysis()
+      insertTemporalAnalysis()
       tab_inserted(TRUE)
       }
     
