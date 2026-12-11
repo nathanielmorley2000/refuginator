@@ -59,12 +59,41 @@ insertSpatialAnalysis <- function() {
                                      
                                      # Main panel for displaying outputs
                                      shiny::mainPanel(
-                                       shiny::tags$h2("Interactive Site Map"),
-                                       leaflet::leafletOutput("site_map"),
+                                       #shiny::tags$h2("Interactive Site Map"),
+                                       #leaflet::leafletOutput("site_map"),
                                        shiny::tags$h2("Animated Heat Map"),
-                                       shiny::imageOutput("static_animation"),
-                                       shiny::tags$hr(),
-                                       shiny::downloadButton("downloadAnimation", "Download Animation")
+                                       
+                                       shiny::fluidRow(
+                                         
+                                         shiny::column(
+                                           width = 12,
+                                           
+                                           
+                                           
+                                           shiny::downloadButton("downloadAnimation", "Download Animation"),
+                                           
+                                           # Animation controls below the image
+                                           shiny::uiOutput("heatmap_controls"),
+                                           
+                                           # Time-bin slider
+                                           shiny::uiOutput("time_slider"),
+                                          
+                                            # Heatmap image
+                                           shiny::tags$div(
+                                             style = "width: 100%; max-width: 100%; overflow: hidden;",
+                                             shiny::imageOutput(
+                                               outputId = "heatmap_animation",
+                                               width = "100%",
+                                               height = "auto"
+                                             )
+                                           )
+                                           
+                                           
+                                           
+                                         )
+                                         
+                                       )
+                                       
                                      ))),
                    
                    # Place new tab after UPLOAD DATA
