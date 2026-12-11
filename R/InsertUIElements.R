@@ -21,7 +21,7 @@ insertTemporalAnalysis <- function() {
                          shiny::verbatimTextOutput("calcResult")
                        ),
                        
-                       # Main panel for displaying outputs
+                       # Main panel for displaying regional presence plot
                        shiny::mainPanel(
                          shiny::tags$h2("Regional Presence Plot"),
                          shinycssloaders::withSpinner(plotly::plotlyOutput("dataPlot"), type = 6)
@@ -61,40 +61,49 @@ insertSpatialAnalysis <- function() {
                                      shiny::mainPanel(
                                        #shiny::tags$h2("Interactive Site Map"),
                                        #leaflet::leafletOutput("site_map"),
-                                       shiny::tags$h2("Animated Heat Map"),
                                        
+                                       # Animated Heat map controls and display
+                                       shiny::tags$h2("Animated Heat Map"),
                                        shiny::fluidRow(
-                                         
                                          shiny::column(
                                            width = 12,
                                            
-                                           
-                                           
-                                           shiny::downloadButton("downloadAnimation", "Download Animation"),
-                                           
-                                           # Animation controls below the image
-                                           shiny::uiOutput("heatmap_controls"),
-                                           
-                                           # Time-bin slider
+                                           # Animation controls and download button above display
                                            shiny::uiOutput("time_slider"),
-                                          
-                                            # Heatmap image
+                                           shiny::fluidRow(
+                                             shiny::column(
+                                               width = 1,
+                                               shiny::uiOutput("heatmap_controls")),
+                                             shiny::column(
+                                               width = 1,
+                                               shiny::downloadButton(
+                                                 "downloadAnimation",
+                                                 "Download GIF"))),
+                                           
+                                           # Heatmap
                                            shiny::tags$div(
                                              style = "width: 100%; max-width: 100%; overflow: hidden;",
                                              shiny::imageOutput(
                                                outputId = "heatmap_animation",
                                                width = "100%",
-                                               height = "auto"
-                                             )
-                                           )
-                                           
-                                           
-                                           
-                                         )
-                                         
-                                       )
-                                       
-                                     ))),
+                                               height = "auto")
+                                             )))))),
+                   
+                   # Place new tab after UPLOAD DATA
+                   target = "Upload Data",
+                   position = "after"
+  )
+}
+
+# Insert tab for Interactive Site Map
+insertSiteMap <- function() {
+  
+  # Dynamically insert new REGIONAL ANALYSIS tab
+  shiny::insertTab(inputId = "main_tabs",
+                   shiny::tabPanel("Site Map",
+                                   value = paste("Site Map"),
+                                   shiny::tags$h2("Interactive Site Map"),
+                                   leaflet::leafletOutput("site_map"),),
                    
                    # Place new tab after UPLOAD DATA
                    target = "Upload Data",
