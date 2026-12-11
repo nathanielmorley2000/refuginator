@@ -95,6 +95,8 @@ insertSpatialAnalysis <- function() {
   )
 }
 
+
+
 # Insert tab for Interactive Site Map
 insertSiteMap <- function() {
   
