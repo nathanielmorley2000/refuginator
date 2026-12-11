@@ -219,7 +219,7 @@ app_server <- function(input, output, session) {
   
   
 
-# REGIONAL ANALYSIS ------------------------------------------------------------
+# TEMPORAL ANALYSIS ------------------------------------------------------------
   
 ## Regional Presence Plot ------------------------------------------------------
   
@@ -296,7 +296,20 @@ app_server <- function(input, output, session) {
 
 
 
-## Display static animations ---------------------------------------------------
+# SPATIAL ANALYSIS -------------------------------------------------------------
+  
+  ## Display interactive site map ----------------------------------------------
+  
+  output$site_map <- leaflet::renderLeaflet({
+    shiny::req(rawData())
+    site_Data <- rawData()
+    
+    plot_sites(site_Data)
+  })
+  
+  
+  
+  ## Display static animations -------------------------------------------------
   
   # Reactive value to hold temporary path for GIF 
   gif_path <- shiny::reactiveVal(NULL)
