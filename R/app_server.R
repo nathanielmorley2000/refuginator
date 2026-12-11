@@ -309,70 +309,259 @@ app_server <- function(input, output, session) {
   
   
   
-  ## Display static animations -------------------------------------------------
-  
-  # Reactive value to hold temporary path for GIF 
-  gif_path <- shiny::reactiveVal(NULL)
+  ## Display interactive animations --------------------------------------------
   
   
-  # Generate animation upon pressing "Analyze" button
-  shiny::observeEvent(input$analyze_btn, {
+  # Create a temporary directory for this user session
+  output_dir <- base::tempfile("heatmap_")
+  
+  base::dir.create(output_dir, recursive = TRUE)
+  
+  # Remove temporary files when the session ends
+  session$onSessionEnded(function() {
+    base::unlink(output_dir, recursive = TRUE)
+  })
+  
+  
+  # Generate all frames and store their associated time bins
+  frame_data <- shiny::reactive({
     
-    # Download notification
-    rendering_notification <- shiny::showNotification("Your animation is rendering. This may take a minute.", 
-                                              type = "message", duration = NULL,
-                                              closeButton = FALSE)
-    
-    # Remove notification upon completion
-    on.exit({
-      shiny::removeNotification(rendering_notification)
-    })
-    
-    # Define necessary inputs
-    shiny::req(expandedBBoxsfc())
     map_data <- mapData()
     expanded_bbox <- expandedBBox()
     expanded_bbox_sfc <- expandedBBoxsfc()
     
-    # Sort time bins
+    # Convert time to numeric
     map_data <- map_data %>%
-      dplyr::mutate(time = as.numeric(as.character(.data$time)))
-    timebins <- sort(unique(map_data$time))
+      dplyr::mutate(
+        time = as.numeric(as.character(.data$time))
+      )
     
-    # Create static heatmap animation using StaticHeatmaps.R
-    map_with_animation <- staticHeatmap(map_data, expanded_bbox, expanded_bbox_sfc, countries, timebins)
+    # Sort time bins in reverse chronological order
+    timebins <- sort(
+      unique(map_data$time),
+      decreasing = TRUE
+    )
     
-    # Create temporary filepath for GIF
-    temp_gif <- tempfile(fileext = ".gif")
+    # Generate frames
+    frame_files <- renderHeatmapFrames(
+      map_data = map_data,
+      expanded_bbox = expanded_bbox,
+      expanded_bbox_sfc = expanded_bbox_sfc,
+      countries = countries,
+      timebins = timebins,
+      output_dir = output_dir
+    )
     
-    # Save animation as GIF
-    num_years <- length(timebins)
-    gganimate::anim_save(temp_gif, animation = gganimate::animate(map_with_animation,
-                                                                  nframes = num_years,
-                                                                  fps = 1.5,
-                                                                  width = 1600,
-                                                                  height = 1200,
-                                                                  res = 150))
+    # Return both frames and time bins
+    return(list(
+      files = frame_files,
+      timebins = timebins
+    ))
     
-    # Update reactive value with temporary filepath for GIF
-    gif_path(temp_gif)
   })
-
   
-  # Display GIF
-  output$static_animation <- shiny::renderImage({
+  
+  # Track the current frame
+  current_frame <- shiny::reactiveVal(1)
+  
+  # Track whether the animation is playing
+  playing <- shiny::reactiveVal(FALSE)
+  
+  
+  # Update slider when frames are generated
+  output$time_slider <- shiny::renderUI({
     
-    # Only display after animation rendered
-    shiny::req(gif_path)
+    shiny::req(frame_data())
     
-    # Image specs
+    n_frames <- length(frame_data()$files)
+    
+    shiny::sliderInput(
+      inputId = "time_bin",
+      label = "Time bin",
+      min = 1,
+      max = n_frames,
+      value = 1,
+      step = 1,
+      width = "100%"
+    )
+    
+  })
+  
+  shiny::observeEvent(frame_data(), {
+    
+    current_frame(1)
+    playing(FALSE)
+    
+  }, ignoreInit = FALSE)
+  
+  
+  # Respond to changes in the time slider
+  shiny::observeEvent(input$time_bin, {
+    
+    current_frame(as.integer(input$time_bin))
+    
+  }, ignoreInit = TRUE)
+  
+  
+  # Play/pause button
+  shiny::observeEvent(input$play_pause, {
+    
+    playing(!playing())
+    
+  })
+  
+  
+  # Dynamically change the button label
+  output$heatmap_controls <- shiny::renderUI({
+    
+    shiny::actionButton(
+      inputId = "play_pause",
+      label = if (playing()) "Pause" else "Play",
+      icon = if (playing()) {
+        shiny::icon("pause")
+      } else {
+        shiny::icon("play")
+      }
+    )
+    
+  })
+  
+  
+  # Set animation speed to 5000 milliseconds per frame
+  timer <- shiny::reactiveTimer(
+    intervalMs = 500,
+    session = session
+  )
+  
+  
+  # Advance the animation when playing
+  shiny::observe({
+    
+    # Wait for the timer to invalidate
+    timer()
+    
+    # Only advance if animation is playing
+    if (!playing()) {
+      return()
+    }
+    
+    # Read reactive values without creating additional dependencies
+    n_frames <- length(shiny::isolate(frame_data()$files))
+    current <- shiny::isolate(current_frame())
+    
+    next_frame <- current + 1
+    
+    if (next_frame > n_frames) {
+      
+      # Stop animation at the last frame
+      current_frame(n_frames)
+      playing(FALSE)
+      
+    } else {
+      
+      # Advance exactly one frame
+      current_frame(next_frame)
+      
+      # Synchronize slider with animation
+      shiny::updateSliderInput(
+        session = session,
+        inputId = "time_bin",
+        value = next_frame
+      )
+      
+    }
+    
+  })
+  
+  
+  # Display the current frame
+  output$heatmap_animation <- shiny::renderImage({
+    frames <- frame_data()
+    files <- frames$files
+    timebins <- frames$timebins
+    
+    shiny::req(length(files) > 0)
+    shiny::req(
+      current_frame() >= 1,
+      current_frame() <= length(files)
+    )
+    
     list(
-      src = gif_path(),
-      contentType = 'image/gif',
-      width = 500,
-      height = 400
+      src = files[current_frame()],
+      contentType = "image/png",
+      width = 100,
+      height = 80,
+      alt = paste("Heatmap for time bin", timebins[current_frame()])
     )
   }, deleteFile = FALSE)
+  
+  
+  
+  
+  ### Display static animations -------------------------------------------------
+  #
+  ## Reactive value to hold temporary path for GIF 
+  #gif_path <- shiny::reactiveVal(NULL)
+  #
+  #
+  ## Generate animation upon pressing "Analyze" button
+  #shiny::observeEvent(input$analyze_btn, {
+  #  
+  #  # Download notification
+  #  rendering_notification <- shiny::showNotification("Your animation is rendering. This may take a minute.", 
+  #                                            type = "message", duration = NULL,
+  #                                            closeButton = FALSE)
+  #  
+  #  # Remove notification upon completion
+  #  on.exit({
+  #    shiny::removeNotification(rendering_notification)
+  #  })
+  #  
+  #  # Define necessary inputs
+  #  shiny::req(expandedBBoxsfc())
+  #  map_data <- mapData()
+  #  expanded_bbox <- expandedBBox()
+  #  expanded_bbox_sfc <- expandedBBoxsfc()
+  #  
+  #  # Sort time bins
+  #  map_data <- map_data %>%
+  #    dplyr::mutate(time = as.numeric(as.character(.data$time)))
+  #  timebins <- sort(unique(map_data$time))
+  #  
+  #  # Create static heatmap animation using StaticHeatmaps.R
+  #  map_with_animation <- staticHeatmap(map_data, expanded_bbox, expanded_bbox_sfc, countries, timebins)
+  #  
+  #  # Create temporary filepath for GIF
+  #  temp_gif <- tempfile(fileext = ".gif")
+  #  
+  #  # Save animation as GIF
+  #  num_years <- length(timebins)
+  #  gganimate::anim_save(temp_gif, animation = gganimate::animate(map_with_animation,
+  #                                                                nframes = num_years,
+  #                                                                fps = 1.5,
+  #                                                                width = 1600,
+  #                                                                height = 1200,
+  #                                                                res = 150))
+  #  
+  #  # Update reactive value with temporary filepath for GIF
+  #  gif_path(temp_gif)
+  #})
+#
+  #
+  ## Display GIF
+  #output$static_animation <- shiny::renderImage({
+  #  
+  #  # Only display after animation rendered
+  #  shiny::req(gif_path)
+  #  
+  #  # Image specs
+  #  list(
+  #    src = gif_path(),
+  #    contentType = 'image/gif',
+  #    width = 500,
+  #    height = 400
+  #  )
+  #}, deleteFile = FALSE)
   
 
 
