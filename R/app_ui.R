@@ -29,6 +29,14 @@ app_ui <- function() {
     }
   ")),
     
+    shiny::tags$style(shiny::HTML("
+    #heatmap_animation img {
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+  ")),
     
     # Create multiple tabs with different inputs and outputs
     shiny::tabsetPanel(
