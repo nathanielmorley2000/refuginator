@@ -12,6 +12,7 @@ Imports:
     dplyr,
     gganimate,
     ggplot2,
+    htmltools,
     leaflet,
     neotoma2,
     plotly,
