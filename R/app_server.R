@@ -158,7 +158,7 @@ app_server <- function(input, output, session) {
   
 
   
-## Insert REGIONAL and SPATIAL ANALYSIS tab ------------------------------------------------
+## Insert SITE MAP, REGIONAL and SPATIAL ANALYSIS tab --------------------------
   
   # Default to being absent
   tab_inserted <- shiny::reactiveVal(FALSE)
@@ -171,6 +171,7 @@ app_server <- function(input, output, session) {
       # Use UI templates in InsertUIElements.R
       insertSpatialAnalysis()
       insertTemporalAnalysis()
+      insertSiteMap()
       tab_inserted(TRUE)
       }
     
