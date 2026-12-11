@@ -9,3 +9,10 @@ bibentry(
   pages = 704,
   doi = "10.1038/s43247-026-03563-3"
 )
+
+
+bibentry(bibtype = "misc",
+	title = "refuginator: An Interactive Tool for Identifying Refugia. R package version 2.0.0",
+  author = "Nathaniel E. D. Morley",
+  year = "2026",
+  url = "https://CRAN.R-project.org/package=refuginator")
