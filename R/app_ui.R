@@ -29,6 +29,7 @@ app_ui <- function() {
     }
   ")),
     
+    # Custom CSS using inline style to reactively adjust heatmap dimensions to screen width
     shiny::tags$style(shiny::HTML("
     #heatmap_animation img {
       max-width: 100%;
