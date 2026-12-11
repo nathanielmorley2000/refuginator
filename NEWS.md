@@ -1,3 +1,5 @@
+# refuginator (development version)
+
 # refuginator 1.0.2
 
 * Fixed CRAN automated check issues
