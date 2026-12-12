@@ -85,14 +85,14 @@ findRankDistance <- function(start, end, refugium, distances, corrected.Presence
   
   # Isolate distances to only include those with the refugium and rank them
   rankDistances <- distances %>%
-    dplyr::filter(Site_1 == refugium) %>%
-    dplyr::mutate(Rank_Distance = base::rank(Distance) - 1)
+    dplyr::filter(.data$Site_1 == refugium) %>%
+    dplyr::mutate(Rank_Distance = base::rank(.data$Distance) - 1)
   
   while (base::names(t1) != base::names(t.final)) {
     
     # Are there any differences between t1 and t0?
     sites <- (t1 > t0) %>%
-      base::ifelse(base::is.na(.), FALSE, .)
+      (\(x) base::ifelse(base::is.na(x), FALSE, x))()
     
     # Create loop to calculate total distance from refugium for a given time bin
     totalRank <- 0
@@ -104,7 +104,7 @@ findRankDistance <- function(start, end, refugium, distances, corrected.Presence
         
         # Find all distances between site and previous sites
         individualDistance <- rankDistances %>%
-          dplyr::filter(Site_2 == sitename)
+          dplyr::filter(.data$Site_2 == sitename)
         
         # Pick smallest distance
         totalRank <- totalRank + individualDistance$Rank_Distance

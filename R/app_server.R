@@ -588,7 +588,7 @@ app_server <- function(input, output, session) {
       refugium = input$localityRefugium
       rawData = rawData()
       
-      rawData <- dplyr::distinct(rawData, sitename, .keep_all = TRUE)
+      rawData <- dplyr::distinct(rawData, .data$sitename, .keep_all = TRUE)
       
       # Custom function to interpolate presences and absences in missing data from MonteCarlo.R
       corrected.Presence <- correctPresence(data = rawData)
@@ -604,10 +604,10 @@ app_server <- function(input, output, session) {
         base::as.data.frame() %>%
         dplyr::rename_with(~ rawData$sitename) %>%
         dplyr::mutate(rawData$sitename, .before = base::as.character(rawData$sitename[1])) %>%
-        tidyr::pivot_longer(cols = 2:ncol(.)) %>%
+        (\(x) tidyr::pivot_longer(x, cols = 2:base::ncol(x)))() %>%
         dplyr::rename(Site_1 = "rawData$sitename",
-                      Site_2 = name,
-                      Distance = value)
+                      Site_2 = .data$name,
+                      Distance = .data$value)
       
       # Cutom function for finding average rank distance between refugium and newly colonized localities in MonteCarlo.R
       distance_travelled <- findRankDistance(start = start, 
@@ -616,7 +616,6 @@ app_server <- function(input, output, session) {
                                              distances = distances, 
                                              corrected.Presence = corrected.Presence,
                                              rawData = rawData)
-      print(distance_travelled)
      
       # Calculate correlation for observed data
       result <- stats::cor.test(distance_travelled$Age, distance_travelled$Distance, method = "spearman", exact = FALSE)
