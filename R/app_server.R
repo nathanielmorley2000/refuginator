@@ -330,6 +330,21 @@ app_server <- function(input, output, session) {
   # Generate all frames and store their associated time bins
   frame_data <- shiny::reactive({
     
+    # Show notification while frames are rendering
+    render_notification <- shiny::showNotification(
+      "Processing data. This may take a minute.",
+      type = "message",
+      duration = NULL,
+      closeButton = FALSE
+    )
+    
+    
+    # Ensure notification is removed, even if rendering fails
+    on.exit({
+      shiny::removeNotification(render_notification)
+    })
+    
+    
     # Initialize variables
     map_data <- mapData()
     expanded_bbox <- expandedBBox()
