@@ -105,7 +105,9 @@ insertSiteMap <- function() {
                    shiny::tabPanel("Site Map",
                                    value = paste("Site Map"),
                                    shiny::tags$h2("Interactive Site Map"),
-                                   leaflet::leafletOutput("site_map"),),
+                                   leaflet::leafletOutput("site_map",
+                                                          width = "80%",
+                                                          height = "500px")),
                    
                    # Place new tab after UPLOAD DATA
                    target = "Upload Data",
