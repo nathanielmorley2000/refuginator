@@ -560,6 +560,88 @@ app_server <- function(input, output, session) {
   
   
   
+  ## Spatial Monte Carlo -------------------------------------------------------
+  
+  # Calculate spatial Monte Carlo test upon pressing button
+  shiny::observeEvent(input$calcSpatial, {
+    
+    # Check all fields are filled out
+    if (is.na(input$startRefugium) ||
+        is.na(input$endRefugium) ||
+        is.na(input$nitRefugium) ||
+        is.na(input$localityRefugium)) {
+      
+      # If not, show a modal dialog if any input is missing
+      shiny::showModal(shiny::modalDialog(
+        title = "Input Error",
+        "Please fill out all fields before proceeding.",
+        easyClose = TRUE,
+        footer = NULL))
+      
+      # Perform Monte Carlo test if all elements present
+    } else {
+      
+      # Define user inputs
+      start = input$startRefugium
+      end = input$endRefugium
+      nit = input$nitRefugium
+      refugium = input$localityRefugium
+      rawData = rawData()
+      
+      rawData <- dplyr::distinct(rawData, sitename, .keep_all = TRUE)
+      
+      # Custom function to interpolate presences and absences in missing data from MonteCarlo.R
+      corrected.Presence <- correctPresence(data = rawData)
+      
+      # Isolate coordinates for distances
+      coordinates <- base::as.matrix(cbind(rawData$long, rawData$lat))
+      
+      # Find distances between each locality
+      distances <- raster::pointDistance(p1 = coordinates,
+                                         p2 = coordinates,
+                                         lonlat = TRUE,
+                                         allpairs = TRUE) %>%
+        base::as.data.frame() %>%
+        dplyr::rename_with(~ rawData$sitename) %>%
+        dplyr::mutate(rawData$sitename, .before = base::as.character(rawData$sitename[1])) %>%
+        tidyr::pivot_longer(cols = 2:ncol(.)) %>%
+        dplyr::rename(Site_1 = "rawData$sitename",
+                      Site_2 = name,
+                      Distance = value)
+      
+      # Cutom function for finding average rank distance between refugium and newly colonized localities in MonteCarlo.R
+      distance_travelled <- findRankDistance(start = start, 
+                                             end = end, 
+                                             refugium = refugium,
+                                             distances = distances, 
+                                             corrected.Presence = corrected.Presence,
+                                             rawData = rawData)
+     
+      # Calculate correlation for observed data
+      result <- stats::cor.test(distance_travelled$Age, distance_travelled$Distance, method = "spearman", exact = FALSE)
+      
+      # Show result from correlation
+      output$correlationResult <- shiny::renderText({
+        paste("Spearman's rho =", round(result$estimate, digits = 2), ", p-value =", round(result$p.value, digits = 3))
+      })
+      
+      # Calculate Monte Carlo for significance of correlation of expansion from MonteCarlo.R
+      spatialResult <- spatialMonteCarlo(distance_travelled = distance_travelled, 
+                                         result = result, 
+                                         nit = nit, 
+                                         rawData = rawData)
+      
+      # Calculate realized p-value and display on ui
+      output$spatialResult <- shiny::renderText({
+        paste("The result of the calculation is:", spatialResult)
+      })
+    } 
+  })
+  
+  
+  
+  
+  
 # CLOSE APPLICATION ------------------------------------------------------------
   
   session$onSessionEnded(function() {

@@ -47,14 +47,16 @@ insertSpatialAnalysis <- function() {
                                      shiny::sidebarPanel(
                                        shiny::tags$h2("Monte Carlo Analysis"),
                                        shiny::tags$div(style = "height: 10px;"),
-                                       shiny::numericInput("entry", "Entry Presence", value = 9),
-                                       shiny::numericInput("decline", "Decline Presence", value = 5),
-                                       shiny::numericInput("duration", "Duration of Decline (Number of Time Bins)", value = 1),
-                                       shiny::numericInput("nit", "Number of Iterations", value = 10000),
-                                       shiny::actionButton("calcButton", "Calculate"),
+                                       shiny::textInput("startRefugium", "When did the refugium start?", value = "12000"),
+                                       shiny::textInput("endRefugium", "When did the re-expansion finish?", value = "6500"),
+                                       shiny::numericInput("nitRefugium", "Number of Iterations", value = 10000),
+                                       shiny::textInput("localityRefugium", label = "Refugium locality name", value = "Kollioksak Lake"),
+                                       shiny::actionButton("calcSpatial", "Calculate"),
                                        shiny::tags$hr(),
+                                       shiny::tags$h4("Correlation results:"),
+                                       shiny::verbatimTextOutput("correlationResult"),
                                        shiny::tags$h4("Realized p-value:"),
-                                       shiny::verbatimTextOutput("calcResult")
+                                       shiny::verbatimTextOutput("spatialResult")
                                      ),
                                      
                                      # Main panel for displaying outputs
@@ -84,8 +86,8 @@ insertSpatialAnalysis <- function() {
                                              shiny::imageOutput(
                                                outputId = "heatmap_animation",
                                                width = "100%",
-                                               height = "auto")
-                                             )))))),
+                                               height = "auto"))
+                                             ))))),
                    
                    # Place new tab after UPLOAD DATA
                    target = "Upload Data",
