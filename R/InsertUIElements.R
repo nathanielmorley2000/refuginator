@@ -59,8 +59,6 @@ insertSpatialAnalysis <- function() {
                                      
                                      # Main panel for displaying outputs
                                      shiny::mainPanel(
-                                       #shiny::tags$h2("Interactive Site Map"),
-                                       #leaflet::leafletOutput("site_map"),
                                        
                                        # Animated Heat map controls and display
                                        shiny::tags$h2("Animated Heat Map"),
