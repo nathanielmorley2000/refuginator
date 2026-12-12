@@ -303,7 +303,7 @@ app_server <- function(input, output, session) {
         # Calculate realized p-value and display on ui
         result = score/nit
         output$calcResult <- shiny::renderText({
-          paste("The result of the calculation is:", result)
+          paste("p-value =", result)
         })
         } 
     })
@@ -616,6 +616,7 @@ app_server <- function(input, output, session) {
                                              distances = distances, 
                                              corrected.Presence = corrected.Presence,
                                              rawData = rawData)
+      print(distance_travelled)
      
       # Calculate correlation for observed data
       result <- stats::cor.test(distance_travelled$Age, distance_travelled$Distance, method = "spearman", exact = FALSE)
@@ -633,7 +634,7 @@ app_server <- function(input, output, session) {
       
       # Calculate realized p-value and display on ui
       output$spatialResult <- shiny::renderText({
-        paste("The result of the calculation is:", spatialResult)
+        paste("p-value =", spatialResult)
       })
     } 
   })

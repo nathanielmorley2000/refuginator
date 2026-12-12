@@ -17,7 +17,7 @@ insertTemporalAnalysis <- function() {
                          shiny::numericInput("nit", "Number of Iterations", value = 10000),
                          shiny::actionButton("calcButton", "Calculate"),
                          shiny::tags$hr(),
-                         shiny::tags$h4("Realized p-value:"),
+                         shiny::tags$h4("Monte Carlo result:"),
                          shiny::verbatimTextOutput("calcResult")
                        ),
                        
@@ -55,7 +55,7 @@ insertSpatialAnalysis <- function() {
                                        shiny::tags$hr(),
                                        shiny::tags$h4("Correlation results:"),
                                        shiny::verbatimTextOutput("correlationResult"),
-                                       shiny::tags$h4("Realized p-value:"),
+                                       shiny::tags$h4("Monte Carlo Result:"),
                                        shiny::verbatimTextOutput("spatialResult")
                                      ),
                                      
