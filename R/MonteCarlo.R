@@ -146,9 +146,6 @@ spatialMonteCarlo <- function(distance_travelled, result, nit, rawData) {
     test <- stats::runif(n = base::nrow(distance_travelled), 1, (base::nrow(rawData) - 1))
     
     testResult <- stats::cor.test(distance_travelled$Age, test, method = "spearman", exact = FALSE)
-    
-    # Check that test correlation is significant
-    if (testResult$p.value < 0.05) {
       
       # Check whether test correlation is better than actual correlation
       if (testResult$estimate >= result$estimate) {
@@ -156,7 +153,6 @@ spatialMonteCarlo <- function(distance_travelled, result, nit, rawData) {
         # Add to counter
         it <- it + 1
       }
-    }
   }
   
   # Calculate success ratio
