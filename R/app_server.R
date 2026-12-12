@@ -220,6 +220,19 @@ app_server <- function(input, output, session) {
   
   
 
+# SITE MAP ---------------------------------------------------------------------
+  
+  # Display interactive site map 
+  output$site_map <- leaflet::renderLeaflet({
+    shiny::req(rawData())
+    site_Data <- rawData()
+    
+    # Plotting function from separate siteMap.R file
+    plot_sites(site_Data)
+  })  
+  
+  
+  
 # TEMPORAL ANALYSIS ------------------------------------------------------------
   
 ## Regional Presence Plot ------------------------------------------------------
@@ -299,24 +312,14 @@ app_server <- function(input, output, session) {
 
 # SPATIAL ANALYSIS -------------------------------------------------------------
   
-  ## Display interactive site map ----------------------------------------------
-  
-  output$site_map <- leaflet::renderLeaflet({
-    shiny::req(rawData())
-    site_Data <- rawData()
-    
-    plot_sites(site_Data)
-  })
-  
-  
-  
   ## Display interactive animations --------------------------------------------
   
+  ### Logistic backend ---------------------------------------------------------
   
   # Create a temporary directory for this user session
   output_dir <- base::tempfile("heatmap_")
-  
   base::dir.create(output_dir, recursive = TRUE)
+  
   
   # Remove temporary files when the session ends
   session$onSessionEnded(function() {
@@ -327,6 +330,7 @@ app_server <- function(input, output, session) {
   # Generate all frames and store their associated time bins
   frame_data <- shiny::reactive({
     
+    # Initialize variables
     map_data <- mapData()
     expanded_bbox <- expandedBBox()
     expanded_bbox_sfc <- expandedBBoxsfc()
@@ -343,7 +347,7 @@ app_server <- function(input, output, session) {
       decreasing = TRUE
     )
     
-    # Generate frames
+    # Generate frames using custom function in InteractiveHeatmaps.R file
     frame_files <- renderHeatmapFrames(
       map_data = map_data,
       expanded_bbox = expanded_bbox,
@@ -358,9 +362,11 @@ app_server <- function(input, output, session) {
       files = frame_files,
       timebins = timebins
     ))
-    
   })
   
+  
+  
+  ### Interactivity backend ----------------------------------------------------
   
   # Track the current frame
   current_frame <- shiny::reactiveVal(1)
@@ -372,10 +378,11 @@ app_server <- function(input, output, session) {
   # Update slider when frames are generated
   output$time_slider <- shiny::renderUI({
     
+    # Initialize data
     shiny::req(frame_data())
-    
     n_frames <- length(frame_data()$files)
     
+    # Create slider with appropriate length
     shiny::sliderInput(
       inputId = "time_bin",
       label = "Time bin",
@@ -385,36 +392,30 @@ app_server <- function(input, output, session) {
       step = 1,
       width = "100%"
     )
-    
   })
   
+  
+  # Start slider paused at frame 1
   shiny::observeEvent(frame_data(), {
-    
     current_frame(1)
     playing(FALSE)
-    
   }, ignoreInit = FALSE)
   
   
   # Respond to changes in the time slider
   shiny::observeEvent(input$time_bin, {
-    
     current_frame(as.integer(input$time_bin))
-    
   }, ignoreInit = TRUE)
   
   
-  # Play/pause button
+  # Reactive play/pause button
   shiny::observeEvent(input$play_pause, {
-    
     playing(!playing())
-    
   })
   
   
-  # Dynamically change the button label
+  # Dynamically change the button label between Play and Pause
   output$heatmap_controls <- shiny::renderUI({
-    
     shiny::actionButton(
       inputId = "play_pause",
       label = if (playing()) "Pause" else "Play",
@@ -424,16 +425,18 @@ app_server <- function(input, output, session) {
         shiny::icon("play")
       }
     )
-    
   })
   
   
-  # Set animation speed to 5000 milliseconds per frame
+  # Set animation speed to 750 milliseconds per frame
   timer <- shiny::reactiveTimer(
-    intervalMs = 500,
+    intervalMs = 750,
     session = session
   )
   
+  
+  
+  ### Visual output ------------------------------------------------------------
   
   # Advance the animation when playing
   shiny::observe({
@@ -449,7 +452,6 @@ app_server <- function(input, output, session) {
     # Read reactive values without creating additional dependencies
     n_frames <- length(shiny::isolate(frame_data()$files))
     current <- shiny::isolate(current_frame())
-    
     next_frame <- current + 1
     
     if (next_frame > n_frames) {
@@ -469,9 +471,7 @@ app_server <- function(input, output, session) {
         inputId = "time_bin",
         value = next_frame
       )
-      
     }
-    
   })
   
   
@@ -495,74 +495,6 @@ app_server <- function(input, output, session) {
       alt = paste("Heatmap for time bin", timebins[current_frame()])
     )
   }, deleteFile = FALSE)
-  
-  
-  
-  
-  ### Display static animations -------------------------------------------------
-  #
-  ## Reactive value to hold temporary path for GIF 
-  #gif_path <- shiny::reactiveVal(NULL)
-  #
-  #
-  ## Generate animation upon pressing "Analyze" button
-  #shiny::observeEvent(input$analyze_btn, {
-  #  
-  #  # Download notification
-  #  rendering_notification <- shiny::showNotification("Your animation is rendering. This may take a minute.", 
-  #                                            type = "message", duration = NULL,
-  #                                            closeButton = FALSE)
-  #  
-  #  # Remove notification upon completion
-  #  on.exit({
-  #    shiny::removeNotification(rendering_notification)
-  #  })
-  #  
-  #  # Define necessary inputs
-  #  shiny::req(expandedBBoxsfc())
-  #  map_data <- mapData()
-  #  expanded_bbox <- expandedBBox()
-  #  expanded_bbox_sfc <- expandedBBoxsfc()
-  #  
-  #  # Sort time bins
-  #  map_data <- map_data %>%
-  #    dplyr::mutate(time = as.numeric(as.character(.data$time)))
-  #  timebins <- sort(unique(map_data$time))
-  #  
-  #  # Create static heatmap animation using StaticHeatmaps.R
-  #  map_with_animation <- staticHeatmap(map_data, expanded_bbox, expanded_bbox_sfc, countries, timebins)
-  #  
-  #  # Create temporary filepath for GIF
-  #  temp_gif <- tempfile(fileext = ".gif")
-  #  
-  #  # Save animation as GIF
-  #  num_years <- length(timebins)
-  #  gganimate::anim_save(temp_gif, animation = gganimate::animate(map_with_animation,
-  #                                                                nframes = num_years,
-  #                                                                fps = 1.5,
-  #                                                                width = 1600,
-  #                                                                height = 1200,
-  #                                                                res = 150))
-  #  
-  #  # Update reactive value with temporary filepath for GIF
-  #  gif_path(temp_gif)
-  #})
-#
-  #
-  ## Display GIF
-  #output$static_animation <- shiny::renderImage({
-  #  
-  #  # Only display after animation rendered
-  #  shiny::req(gif_path)
-  #  
-  #  # Image specs
-  #  list(
-  #    src = gif_path(),
-  #    contentType = 'image/gif',
-  #    width = 500,
-  #    height = 400
-  #  )
-  #}, deleteFile = FALSE)
   
 
 
