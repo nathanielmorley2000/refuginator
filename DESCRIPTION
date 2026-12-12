@@ -16,6 +16,7 @@ Imports:
     leaflet,
     neotoma2,
     plotly,
+    raster,
     rlang,
     rnaturalearth,
     rnaturalearthdata,
