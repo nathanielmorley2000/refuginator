@@ -303,7 +303,7 @@ app_server <- function(input, output, session) {
         # Calculate realized p-value and display on ui
         result = score/nit
         output$calcResult <- shiny::renderText({
-          paste("p-value =", result)
+          paste("Realized p-value =", result)
         })
         } 
     })
@@ -622,7 +622,7 @@ app_server <- function(input, output, session) {
       
       # Show result from correlation
       output$correlationResult <- shiny::renderText({
-        paste("Spearman's rho =", round(result$estimate, digits = 2), ", p-value =", round(result$p.value, digits = 3))
+        paste("Actual Spearman's rho =", round(result$estimate, digits = 2))
       })
       
       # Calculate Monte Carlo for significance of correlation of expansion from MonteCarlo.R
@@ -633,7 +633,7 @@ app_server <- function(input, output, session) {
       
       # Calculate realized p-value and display on ui
       output$spatialResult <- shiny::renderText({
-        paste("p-value =", spatialResult)
+        paste("Realized p-value =", spatialResult)
       })
     } 
   })
