@@ -588,6 +588,7 @@ app_server <- function(input, output, session) {
       refugium = input$localityRefugium
       rawData = rawData()
       
+      # Remove duplicates (keep first occurrence in dataframe)
       rawData <- dplyr::distinct(rawData, .data$sitename, .keep_all = TRUE)
       
       # Custom function to interpolate presences and absences in missing data from MonteCarlo.R
@@ -637,8 +638,6 @@ app_server <- function(input, output, session) {
       })
     } 
   })
-  
-  
   
   
   
