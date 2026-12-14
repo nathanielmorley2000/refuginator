@@ -66,11 +66,7 @@ app_ui <- function() {
                                  shiny::tags$p("Williams JW, Grimm EC, et al. 2018. The Neotoma Paleoecology Database, a multiproxy, international, community-curated data resource. Quat Res. 89(1):156-177.", shiny::tags$a("https://doi.org/10.1017/qua.2017.105.", href = "https://doi.org/10.1017/qua.2017.105")),
                                  shiny::tags$br(),
                                  shiny::tags$p(shiny::tags$b("By clicking the box below, users agree to abide by the Refuginator's Usage Policy.")),
-                                 
-                                 
-                                 #shiny::tags$iframe(src = "UsagePolicy.html", width = "100%", height = "600px"),
-                                 #shiny::includeHTML(system.file("html/UsagePolicy.html", package = "refuginator")),
-                                 
+
                                  # Checkbox for agreeing to terms
                                  shiny::checkboxInput("agree", "I agree to the Usage Policy", value = FALSE),
                                  shiny::tags$hr(),
@@ -89,7 +85,7 @@ app_ui <- function() {
       ),
       
       
-      # "Regional Analysis" tab will be inserted here
+      # "SITE MAP, TEMPORAL ANALYSIS, and SPATIAL ANALYSIS tabs will be inserted here
       
       
       ## Neotoma Database page ---------------------------------------------------
