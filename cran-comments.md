@@ -2,12 +2,10 @@
 
 0 errors | 0 warnings | 2 notes
 
-* checking CRAN incoming feasibility ... [18s] NOTE
+* checking CRAN incoming feasibility ... [20s] NOTE
   Maintainer: 'Nathaniel E. D. Morley <nathaniel.morley2000@gmail.com>'
   
-  Version contains large components (1.0.2.9000)
-  
-  Size of tarball: 6193320 bytes
+  Size of tarball: 6193306 bytes
   
   Because this package is a `shiny` application, there are CSV files in tests/testthat/testdata/
   that simulate the kinds of data the application will handle in the unit tests. There are
