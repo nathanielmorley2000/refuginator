@@ -47,7 +47,7 @@ insertSpatialAnalysis <- function() {
                                      shiny::sidebarPanel(
                                        shiny::tags$h2("Monte Carlo Analysis"),
                                        shiny::tags$div(style = "height: 10px;"),
-                                       shiny::textInput("startRefugium", "When did the refugium start?", value = "12000"),
+                                       shiny::textInput("startRefugium", "When did the re-expansion start?", value = "12000"),
                                        shiny::textInput("endRefugium", "When did the re-expansion finish?", value = "6500"),
                                        shiny::numericInput("nitRefugium", "Number of Iterations", value = 10000),
                                        shiny::textInput("localityRefugium", label = "Refugium locality name", value = "Kollioksak Lake"),
