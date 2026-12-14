@@ -27,6 +27,7 @@ Imports:
     shinyjs,
     stringr,
     tidyr,
+    tidyselect,
     viridis
 Suggests: 
     knitr,
