@@ -20,10 +20,13 @@ The Refuginator is a dashboard designed to facilitate the identification of hist
 
 -   [Getting Started]
 -   [Upload Data]
--   [Regional Analysis]
+-   [Site Map]
+-   [Temporal Analysis]
     -   [Regional Presence Plot]
-    -   [Geospatial Heat Map]
-    -   [Monte Carlo Analysis]
+    -   [Temporal Monte Carlo Analysis]
+-   [Spatial Analysis]
+    -   [Animated Heat Map]
+    -   [Spatial Monte Carlo Analysis]
 -   [Neotoma Pollen Database]
     -   [Search Parameters]
     -   [Interface Instructions]
@@ -105,28 +108,54 @@ cap = "**Figure 4**. Example dataset including the *siteid* and *datasetid* colu
 ```
 
 \
-After uploading the data, a button marked "Analyze" will appear. Clicking this button will launch a separate tab on the application where the analysis will take place.\
+After uploading the data, a button marked "Analyze" will appear.\
 \
 
 ```{r echo=FALSE, out.width = "90%", fig.cap = cap}
 knitr::include_graphics("Figures/Fig05_AnalyzeButton.png")
-cap = "**Figure 5**. Once the data is uploaded, the Analyze button will appear."
+cap = "**Figure 5**. Once the data are uploaded, the Analyze button will appear."
+```
+\
+
+After clicking the "Analyze" button on the [Upload Data] tab, three new tabs will appear: [Site Map], [Temporal Analysis], and [Spatial Analysis]. These tabs can be used to interpret the biogeographical responses of taxa through time and identify potential refugia.\
+\
+```{r echo=FALSE, out.width = "90%", fig.cap = cap}
+knitr::include_graphics("Figures/Fig06_NewTabs.png")
+cap = "**Figure 6**. After pressing the Analyze button, three new tabs will appear."
+```
+
+
+
+\
+
+## Site Map
+
+The [Site Map] tab allows users to quickly reference all of the sites used in their analysis. The map is constructed using the `leaflet` package for interactivity. Hovering your cursor over one of the localities will show the site name, latitude, and longitude of the site, as well as the siteid and dataset id (if applicable). \
+\
+
+```{r echo=FALSE, out.width = "90%", fig.cap = cap}
+knitr::include_graphics("Figures/Fig07_SiteMap.png")
+cap = "**Figure 7**. The Site Map tab allows users to quickly reference the localities included in their study area."
+```
+
+\
+```{r echo=FALSE, out.width = "90%", fig.cap = cap}
+knitr::include_graphics("Figures/Fig08_InteractiveSiteMap.png")
+cap = "**Figure 8**. Hovering your cursor over a locality shows the metadata associated with the site."
 ```
 
 \
 
-## Regional Analysis
-
-After clicking the "Analyze" button on the [Upload Data] tab, users will be directed to a new tab titled [Regional Analysis]. This section breaks down the features of the [Regional Analysis] tab.
+## Temporal Analysis
 
 ### Regional Presence Plot
 
-At the top of the main panel in the [Regional Analysis] section is the Regional Presence Plot. The red line, marked "localities_with_data," shows the the number of sites with data in the user's study area in a given time bin; the blue line, marked "localities_with_specimens," shows the number of sites where the user's taxon if interest is present.\
+At the top of the main panel in the [Temporal Analysis] section is the Regional Presence Plot. The red line, marked "localities_with_data," shows the the number of sites with data in the user's study area in a given time bin; the blue line, marked "localities_with_specimens," shows the number of sites where the user's taxon if interest is present.\
 \
 
 ```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig06_RegionalPresencePlot.png")
-cap = "**Figure 6**. At the top of the main panel in the Regional Analysis tab is the Regional Presence Plot."
+knitr::include_graphics("Figures/Fig09_RegionalPresencePlot.png")
+cap = "**Figure 9**. On the main panel of the Temporal Analysis tab is the Regional Presence Plot."
 ```
 
 \
@@ -134,37 +163,18 @@ The regional presence plot is rendered with the `plotly` package, allowing users
 \
 
 ```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig07_DataInteraction.png")
-cap = "**Figure 7**. Users can interact with the data using the toolbar in the upper right corner of the plot."
+knitr::include_graphics("Figures/Fig10_InteractiveRegionalPresencePlot.png")
+cap = "**Figure 10**. Users can interact with the data using the toolbar in the upper right corner of the plot."
 ```
 
 \
 Users can also download the plot as a .png file using the "Download plot as a png" tool.\
 \
 
-### Geospatial Heat Map
 
-At the bottom of the main panel in the [Regional Analysis] section is the Animated Heat Map. This animation shows how taxon abundance changes through time from site to site.\
-\
+### Temporal Monte Carlo Analysis
 
-```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig08_AnimatedHeatMap.png")
-cap = "**Figure 8**. At the bottom of the main panel in the Regional Analysis tab is Animated Heat Map."
-```
-
-Users can press the "Download Animation" button if they want to save a .gif of their animated heatmap.\
-\
-
-```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig09_HeatMapInteractions.png")
-cap = "**Figure 9**. The buttons beneath the heat map allow the user to interact with it."
-```
-
-\
-
-### Monte Carlo Analysis
-
-The sidebar on the [Regional Analysis] tab contains the inputs and outputs for the Monte Carlo analysis. To do this, users must input:
+The sidebar on the [Temporal Analysis] tab contains the inputs and outputs for the temporal Monte Carlo analysis. To do this, users must input:
 
 -   **Entry Presence.** The presence at which the localities with data and the localities with specimens begin to diverge.
 -   **Decline Presence.** The maximum presence at which the the localities with specimen occurs during the decline interval. *e.g., If decline presence = 5, the presence would be 5 or less for the duration of the decline*
@@ -173,8 +183,8 @@ The sidebar on the [Regional Analysis] tab contains the inputs and outputs for t
     \
 
 ```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig10_MonteCarloSidebar.png")
-cap = "**Figure 10**. The sidebar of the Regional Analysis tab contains the inputs for the Monte Carlo Analysis."
+knitr::include_graphics("Figures/Fig11_TemporalMonteCarlo.png")
+cap = "**Figure 11**. The sidebar of the Temporal Analysis tab contains the inputs for the temporal Monte Carlo analysis."
 ```
 
 \
@@ -182,11 +192,51 @@ After users press the "Calculate" button, the Refuginator will provide a realize
 \
 
 ```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig11_PValue.png")
-cap = "**Figure 11**. After inputting all of the values, clicking the Calculate button will show the realized p-value."
+knitr::include_graphics("Figures/Fig12_TemporalMonteCarloResult.png")
+cap = "**Figure 12**. After inputting all of the values, clicking the Calculate button will show the realized p-value."
 ```
 
 \
+
+## Spatial Analysis
+
+### Animated Heat Map
+
+The main panel in the [Spatial Analysis] section shows the Animated Heat Map. This animation shows how taxon abundance changes through time from site to site. Users can interact with the the animation by pressing the Play/Pause button and using the slider to jump between time bins. Users can also download the animation as a GIF to include with publications.\
+\
+
+```{r echo=FALSE, out.width = "90%", fig.cap = cap}
+knitr::include_graphics("Figures/Fig13_AnimatedHeatMap.png")
+cap = "**Figure 13**. On the main panel of the Spatial Analysis tab is the Animated Heat Map. Users can interact with the animation using the tools above the map."
+```
+\
+
+### Spatial Monte Carlo Analysis
+
+The sidebar on the [Spatial Analysis] tab contains the inputs and outputs for the spatial Monte Carlo analysis. To do this, users must input:
+
+-   **When did the re-expansion start?** The *age* of the last time bin where the refugium is the only colonized locality. (e.g., If the first locality was permanently recolonized 11,500 years ago in a 500-year time bin, you would input 12,000).
+-   **When did the re-expansion finish?** The *age* of the time bin after all of the relevant localities have been colonized. (e.g., If the last relevant locality was permanently recolonized 7,000 years ago in a 500-year bin, you would input 6,500).
+-   **Number of Iterations.** How many iterations users want to run for the Monte Carlo analysis. Typically values of 10,000 or 100,000 are sufficient.
+-   **Refugium locality name.** The name of the locality representing the proposed refugium. Be careful to type the name exactly as it appears in your dataset - check the [Site Map] tab if needed.\
+    \
+
+```{r echo=FALSE, out.width = "90%", fig.cap = cap}
+knitr::include_graphics("Figures/Fig14_SpatialMonteCarlo.png")
+cap = "**Figure 14**. The sidebar of the Regional Analysis tab contains the inputs for the spatial Monte Carlo analysis."
+```
+
+\
+After users press the "Calculate" button, the Refuginator will provide the correlation coefficient for the actual expansion out of the refugium, as well as a realized p-value assessing how probable that correlation coefficient is under a random null model.\
+\
+
+```{r echo=FALSE, out.width = "90%", fig.cap = cap}
+knitr::include_graphics("Figures/Fig15_SpatialMonteCarloResult.png")
+cap = "**Figure 15**. After inputting all of the values, clicking the Calculate button will show the correlation coefficient of expansion and realized p-value."
+```
+
+\
+
 
 ## Neotoma Pollen Database
 
@@ -194,8 +244,8 @@ If users navigate to the [Neotoma Pollen Database] tab, they will be able to pre
 \
 
 ```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig12_NeotomaTab.png")
-cap = "**Figure 12**. Default Neotoma Pollen Database tab"
+knitr::include_graphics("Figures/Fig16_NeotomaTab.png")
+cap = "**Figure 16**. Default Neotoma Pollen Database tab"
 ```
 
 \
@@ -215,8 +265,8 @@ After users input their search parameters, the Refuginator will display a previe
 \
 
 ```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig13_NeotomaPreview.png")
-cap = "**Figure 13**. After clicking the Search button, users will be shown a preview of the selected sites."
+knitr::include_graphics("Figures/Fig17_NeotomaPreview.png")
+cap = "**Figure 17**. After clicking the Search button, users will be shown a preview of the selected sites."
 ```
 
 \
@@ -224,8 +274,8 @@ If the user proceeds with the selection, the dashboard will download the data fo
 \
 
 ```{r echo=FALSE, out.width = "90%", fig.cap = cap}
-knitr::include_graphics("Figures/Fig14_NeotomaDownload.png")
-cap = "**Figure 14**. After clicking the Proceed with Download button, users will be given a preview of the data, filtered according to their inputs. Pressing the Download Data button will download a CSV file onto the user's machine that can be uploaded on the [Upload Data] tab."
+knitr::include_graphics("Figures/Fig18_NeotomaDownload.png")
+cap = "**Figure 18**. After clicking the Proceed with Download button, users will be given a preview of the data, filtered according to their inputs. Pressing the Download Data button will download a CSV file onto the user's machine that can be uploaded on the [Upload Data] tab."
 ```
 
 \
