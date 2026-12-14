@@ -55,13 +55,13 @@ findNeotoma <- function(al_pollen, taxon, taxonReplace, timeBin, yearMin, yearMa
     dplyr::ungroup() %>%
     dplyr::filter(.data$variablename == taxon) %>%
     dplyr::select(
-      .data$sitename,
-      .data$lat,
-      .data$long,
-      .data$siteid,
-      .data$datasetid,
-      .data$value,
-      .data$age
+      "sitename",
+      "lat",
+      "long",
+      "siteid",
+      "datasetid",
+      "value",
+      "age"
     )
   
   # Create time bins as a separate column
@@ -91,9 +91,9 @@ findNeotoma <- function(al_pollen, taxon, taxonReplace, timeBin, yearMin, yearMa
   # Creates pivot table with correctly ordered time bins
   ordered_years = sort(unique(data_filtered$Year_Bin))
   pivot_table = data_filtered %>%
-    dplyr::select(.data$sitename, .data$siteid, .data$datasetid, .data$lat, .data$long, .data$Year_Bin, .data$value) %>%
-    tidyr::pivot_wider(names_from = .data$Year_Bin, values_from = .data$value, values_fill = list(Taxon_Abundance = NA)) %>%
-    dplyr::select(.data$sitename, .data$siteid, .data$datasetid, .data$lat, .data$long, tidyr::all_of(as.character(ordered_years)))
+    dplyr::select("sitename", "siteid", "datasetid", "lat", "long", "Year_Bin", "value") %>%
+    tidyr::pivot_wider(names_from = "Year_Bin", values_from = "value", values_fill = list(Taxon_Abundance = NA)) %>%
+    dplyr::select("sitename", "siteid", "datasetid", "lat", "long", tidyr::all_of(as.character(ordered_years)))
 
   return(pivot_table)
 }

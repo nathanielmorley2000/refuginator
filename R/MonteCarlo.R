@@ -78,10 +78,10 @@ findRankDistance <- function(start, end, refugium, distances, corrected.Presence
   )
   
   # Isolate initial and expanded time bins
-  t0 <- dplyr::select(corrected.Presence, start)
+  t0 <- dplyr::select(corrected.Presence, all_of(start))
   t1 <- corrected.Presence %>%
     dplyr::select(base::which(base::names(corrected.Presence) == start) - 1)
-  t.final <- dplyr::select(corrected.Presence, end)
+  t.final <- dplyr::select(corrected.Presence, all_of(end))
   
   # Isolate distances to only include those with the refugium and rank them
   rankDistances <- distances %>%

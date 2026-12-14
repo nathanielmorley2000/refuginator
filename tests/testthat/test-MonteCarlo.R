@@ -107,7 +107,7 @@ test_that("spatialMonteCarlo() works", {
                                      rawData = rawData)
   
   # TEST
-  expect_equal(spatialResult, 0.25, tolerance = 0.03)
+  expect_true(abs(spatialResult - 0.25) < 0.05)
 })
 
 

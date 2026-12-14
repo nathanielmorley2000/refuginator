@@ -6,7 +6,7 @@ summarizeData <- function(data, control) {
   # Transform data
   data = data %>%
     dplyr::select(!c("lat", "long")) %>%
-    tidyr::pivot_longer(cols = -.data$sitename, names_to = "time", values_to = "abundance")  # Replace COLUMN_NAME with actual column name
+    tidyr::pivot_longer(cols = -"sitename", names_to = "time", values_to = "abundance")  # Replace COLUMN_NAME with actual column name
   
   # Capture warnings during the mutate() step
   tryCatch({
@@ -81,7 +81,7 @@ transformData <- function(data) {
       
       # Pivot to a long table that can be used for graphing
       data = data %>%
-        tidyr::pivot_longer(cols = c(.data$localities_with_data, .data$localities_with_pollen),
+        tidyr::pivot_longer(cols = c("localities_with_data", "localities_with_pollen"),
                             names_to = "metric", values_to = "value")
       return(data)
     
@@ -125,7 +125,7 @@ findMapData <- function(mapdata) {
     tidyr::pivot_longer(cols = tidyr::all_of(time_cols),
                         names_to = "time", values_to =
                           "value") %>%
-    tidyr::drop_na(.data$value) %>%
+    tidyr::drop_na("value") %>%
     dplyr::mutate(time = as.numeric(as.character(.data$time))) %>%
     dplyr::mutate(time = factor(.data$time, levels = sort(unique(.data$time)))) %>%
     dplyr::mutate(value = as.numeric(.data$value))
