@@ -1,4 +1,4 @@
-# refuginator (development version)
+# refuginator 2.0.0
 
 * Added interactive site map in separate tab so users can quickly identify sites
 * Split "Regional Analysis"" tab into separate "Temporal Analysis"" and "Spatial Analysis"" tabs
